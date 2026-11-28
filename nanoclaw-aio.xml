@@ -30,9 +30,9 @@
 - This template is marked beta while the NanoClaw v2 runtime gets more real-world Unraid soak time.&#xD;
 - The Docker socket mount is an advanced opt-in setting because NanoClaw launches paired helper containers through the host Docker daemon, which grants host-level Docker control. NanoClaw cannot run helper containers until that mount is enabled.&#xD;
 - Persistent databases, logs, groups, env files, and channel state live under [code]/appdata[/code].</Overview>
-  <Changes>### 2026-11-24&#xD;
+  <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Pair NanoClaw 2026.11.0 with its Telegram agent (#64)</Changes>
+- Move to the shared aio-base s6-overlay 3.2.3.2</Changes>
   <Category>AI Productivity Network:Messenger Tools:Utilities</Category>
   <Icon>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/icons/nanoclaw.png</Icon>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/nanoclaw-aio.xml</TemplateURL>
