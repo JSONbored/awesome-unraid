@@ -34,8 +34,7 @@
 - If you enable automatic bootstrap, you are creating a highly privileged instance-admin identity during first boot. Treat those credentials carefully.</Overview>
   <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Update upstream pins for infisical-aio (#88)&#xD;
-- Bump infisical to v0.167.17 (#92)</Changes>
+- Move to the shared aio-base s6-overlay 3.2.3.2</Changes>
   <Category>Security Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/infisical-aio.xml</TemplateURL>
