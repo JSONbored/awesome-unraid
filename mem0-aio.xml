@@ -19,7 +19,8 @@
 2. For the fastest hosted path, set [code]OPENAI_API_KEY[/code].&#xD;
 3. For the normal local-LLM homelab path, set [code]OLLAMA_BASE_URL[/code] to your external Ollama root URL and set the Ollama chat/embed models you actually have pulled.&#xD;
 4. Start the container and open the Web UI. The wrapper will auto-default to Ollama when [code]OLLAMA_BASE_URL[/code] is set and no explicit provider overrides are supplied.&#xD;
-5. Leave the direct API/MCP port unpublished unless you intentionally need external MCP/API clients behind your own access controls. If you publish it, set [code]MEM0_API_HOST=0.0.0.0[/code] and protect that endpoint yourself.&#xD;
+5. For MCP clients, set the MCP Port and [code]MEM0_MCP_HOST=0.0.0.0[/code]: that port serves only the OpenMemory MCP routes, at [code]/mcp/&lt;client&gt;/http/&lt;user_id&gt;[/code] (Streamable HTTP) and [code]/mcp/&lt;client&gt;/sse/&lt;user_id&gt;[/code] (SSE). MCP has no authentication of its own, so publish it only behind your own access controls.&#xD;
+6. Leave the direct API port unpublished unless you need the REST API itself. If you publish it, set [code]MEM0_API_HOST=0.0.0.0[/code] and protect that endpoint yourself.&#xD;
 &#xD;
 [b]Advanced View[/b]&#xD;
 - Leave storage defaults in place for the bundled SQLite + Qdrant path.&#xD;
@@ -31,10 +32,18 @@
 - Actual memory generation still requires a valid LLM/embedder configuration. Leaving [code]OPENAI_API_KEY[/code] blank is fine if you are using Ollama, but you still need to provide a reachable Ollama endpoint and valid model names.&#xD;
 - Native Ollama uses the root API URL such as [code]http://host.docker.internal:11434[/code], not an OpenAI-compatible [code]/v1[/code] path. If your reverse proxy adds auth and only exposes an OpenAI-style [code]/v1[/code] endpoint, use the advanced OpenAI-compatible base URL fields instead of the native Ollama provider path.&#xD;
 - The embedded Qdrant service is intentionally bundled for the beginner AIO path; it is skipped only when one valid external vector backend is configured.</Overview>
-  <Changes>### 2026-06-18&#xD;
+  <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Bump mem0 to v2.0.7 (#102)&#xD;
-- Migrate to the shared aio-base s6 overlay (#103)</Changes>
+- Serve OpenMemory MCP alone on port 8766&#xD;
+- Update Mem0 without dropping OpenMemory&#xD;
+- Use the supported FastMCP release for OpenMemory&#xD;
+- Match Redis client libraries to the Mem0 2.2.1 provider&#xD;
+- Package the last upstream OpenMemory source&#xD;
+- Keep the MCP listener on loopback until MEM0_MCP_HOST opens it&#xD;
+- Keep weaviate-client below 4.25 so Weaviate 1.27+ still connects&#xD;
+- Step the bundled Qdrant to 1.18.3&#xD;
+- Modify memory retrieval in openmemory-api.patchfix: patch get_all() to use filters={"user_id": ...} for list_memories&#xD;
+- Format the Google SDK runtime check</Changes>
   <Category>AI Productivity Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:3000]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/mem0-aio.xml</TemplateURL>
@@ -71,7 +80,8 @@
   </Data>
 
   <Config Name="Web UI Port" Target="3000" Default="3000" Mode="tcp" Description="Main OpenMemory web interface port." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
-  <Config Name="API / MCP Port" Target="8765" Default="" Mode="tcp" Description="Optional direct API and MCP host port. Leave blank for normal UI-only access. If you publish this port, also set [Security] API Bind Address (MEM0_API_HOST) to 0.0.0.0 and protect access at your network or reverse proxy." Type="Port" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="API / MCP Port" Target="8765" Default="" Mode="tcp" Description="Optional direct host port for the full API, which also serves MCP. Leave blank for normal UI-only access; for MCP clients alone use MCP Port instead. If you publish this port, also set [Security] API Bind Address (MEM0_API_HOST) to 0.0.0.0 and protect access at your network or reverse proxy." Type="Port" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="MCP Port" Target="8766" Default="" Mode="tcp" Description="Optional MCP-only host port. The container serves just the OpenMemory MCP routes here: Streamable HTTP at /mcp/&lt;client&gt;/http/&lt;user_id&gt; and SSE at /mcp/&lt;client&gt;/sse/&lt;user_id&gt;; the REST API, configuration and backup endpoints are not served on it. If you publish this port, also set [Security] MCP Bind Address (MEM0_MCP_HOST) to 0.0.0.0. MCP has no authentication of its own, so publish it only where your LAN, VPN, firewall or reverse proxy controls who may reach it. Leave blank to keep MCP unpublished." Type="Port" Display="always" Required="false" Mask="false"></Config>
   <Config Name="AppData - OpenMemory Storage" Target="/mem0/storage" Default="/mnt/user/appdata/mem0-aio/storage" Mode="rw" Description="Persistent storage for the SQLite database, embedded Qdrant data, and AIO state." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/mem0-aio/storage</Config>
 
   <Config Name="OpenAI API Key" Target="OPENAI_API_KEY" Default="" Mode="" Description="Optional hosted-provider quick start. Leave blank if you plan to use Ollama instead." Type="Variable" Display="always" Required="false" Mask="true"/>
@@ -81,6 +91,7 @@
   <Config Name="Ollama Embed Model" Target="EMBEDDER_MODEL" Default="" Mode="" Description="Optional Ollama embedding model override. Set this to a model you already have pulled on your Ollama server. Example: nomic-embed-text" Type="Variable" Display="always" Required="false" Mask="false"/>
 
   <Config Name="[Security] API Bind Address (MEM0_API_HOST)" Target="MEM0_API_HOST" Default="127.0.0.1" Mode="" Description="Bind address for the internal API/MCP server. Keep 127.0.0.1 for UI-only access; use 0.0.0.0 only when deliberately publishing the API/MCP port behind your own LAN, VPN, firewall, or reverse-proxy controls." Type="Variable" Display="advanced" Required="false" Mask="false">127.0.0.1</Config>
+  <Config Name="[Security] MCP Bind Address (MEM0_MCP_HOST)" Target="MEM0_MCP_HOST" Default="127.0.0.1" Mode="" Description="Bind address for the MCP-only listener on container port 8766. Keep 127.0.0.1 to keep MCP inside the container; use 0.0.0.0 only when deliberately publishing the MCP Port behind your own access controls. The full API keeps its own bind address, MEM0_API_HOST." Type="Variable" Display="advanced" Required="false" Mask="false">127.0.0.1</Config>
   <Config Name="[UI] Browser API URL" Target="NEXT_PUBLIC_API_URL" Default="/openmemory-api" Mode="" Description="Default same-origin proxy path for the web UI. Leave this alone unless you intentionally want the browser to call a different API URL directly." Type="Variable" Display="advanced" Required="false" Mask="false">/openmemory-api</Config>
   <Config Name="[UI] Public User ID" Target="NEXT_PUBLIC_USER_ID" Default="default_user" Mode="" Description="Default user ID shown in the browser client. Usually keep this aligned with USER." Type="Variable" Display="advanced" Required="false" Mask="false">default_user</Config>
 
