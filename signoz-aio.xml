@@ -27,8 +27,7 @@ Install it, keep the defaults, and point your OpenTelemetry senders at the publi
 [b]Resource Note:[/b] ClickHouse makes SigNoz powerful, but also heavier on RAM, disk, and startup time than lighter AIO apps.</Overview>
   <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Update SigNoz with persistent telemetry and working percentile queries (#104)&#xD;
-- Update upstream pins for signoz-aio (#108)</Changes>
+- Move to the shared aio-base s6-overlay 3.2.3.2</Changes>
   <Category>Network:Management Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/signoz-aio.xml</TemplateURL>
