@@ -32,7 +32,7 @@
 - Persistent databases, logs, groups, env files, and channel state live under [code]/appdata[/code].</Overview>
   <Changes>### 2026-11-29&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Offer NanoClaw v2's settings and retire five it no longer reads</Changes>
+- Update base images (#70)</Changes>
   <Category>AI Productivity Network:Messenger Tools:Utilities</Category>
   <Icon>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/icons/nanoclaw.png</Icon>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/nanoclaw-aio.xml</TemplateURL>
