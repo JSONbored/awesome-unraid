@@ -33,8 +33,7 @@
 - For the simplest operation, keep the internal Postgres/Redis/Postfix defaults and only set the small required config set above.</Overview>
   <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Update SimpleLogin to 4.83.6 and repair mail startup (#204)&#xD;
-- Bump simplelogin to v4.83.7 (#210)</Changes>
+- Convert SQL_ASCII databases to UTF8 and make the relay TLS level configurable (#212)</Changes>
   <Category>Network:Privacy Network:Web Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:7777]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/simplelogin-aio.xml</TemplateURL>
@@ -96,6 +95,7 @@
   <Config Name="Custom Relay Host" Target="CUSTOM_RELAYHOST" Default="" Mode="" Description="Required when RELAY_MODE=custom. Example: [smtp.provider.com]:587" Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Custom Relay Username" Target="CUSTOM_USERNAME" Default="" Mode="" Description="SMTP username for your custom relay. Required when RELAY_MODE=custom." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="Custom Relay Password" Target="CUSTOM_PASSWORD" Default="" Mode="" Description="SMTP password for your custom relay. Required when RELAY_MODE=custom." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Relay TLS Security Level" Target="RELAY_TLS_SECURITY_LEVEL" Default="secure|verify|encrypt" Mode="" Description="TLS check for every relay mode except direct. secure (default) verifies the relay certificate against the relay hostname. encrypt still requires TLS but skips the certificate check, for a relay with a private CA or an IP-address relay host. verify accepts the certificate name DNS returns." Type="Variable" Display="advanced" Required="false" Mask="false">secure</Config>
 
   <!-- AIO core overrides -->
   <Config Name="External PostgreSQL DB_URI" Target="DB_URI" Default="" Mode="" Description="Leave blank for the bundled database. When set to an external host, the bundled PostgreSQL stays idle. Format: postgresql://user:pass@host:5432/dbname" Type="Variable" Display="advanced" Required="false" Mask="true"/>
