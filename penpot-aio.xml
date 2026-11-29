@@ -32,8 +32,7 @@
 - The bundled Mailpit inbox is for local/lab capture, not real mail deliverability.</Overview>
   <Changes>### 2026-11-28&#xD;
 - Generated from CHANGELOG.md during release preparation. Do not edit manually.&#xD;
-- Upgrade Penpot to 2.19.4 and repair public MCP routing (#28)&#xD;
-- Update upstream pins for penpot-aio (#30)</Changes>
+- Move to the shared aio-base s6-overlay 3.2.3.2</Changes>
   <Category>Productivity Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/JSONbored/awesome-unraid/main/penpot-aio.xml</TemplateURL>
